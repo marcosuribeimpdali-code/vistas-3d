@@ -24,6 +24,7 @@
   :root {
     --fondo: #dfe8f1;
     --panel: rgba(255, 252, 249, 0.88);
+    --panel-solido: #fffcf9;
     --borde: rgba(74, 44, 30, 0.14);
     --tinta: #2b211d;
     --tinta-suave: #6d5c54;
@@ -41,13 +42,13 @@
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --fondo: #151413; --panel: rgba(30, 26, 24, 0.88); --borde: rgba(255, 230, 215, 0.13);
+      --fondo: #151413; --panel: rgba(30, 26, 24, 0.88); --panel-solido: #1e1a18; --borde: rgba(255, 230, 215, 0.13);
       --tinta: #f4ece7; --tinta-suave: #bdaea6; --ladrillo: #ea8b5e; --sobre-ladrillo: #1d1210;
       --sombra: 0 6px 24px rgba(0, 0, 0, 0.45); color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
-    --fondo: #151413; --panel: rgba(30, 26, 24, 0.88); --borde: rgba(255, 230, 215, 0.13);
+    --fondo: #151413; --panel: rgba(30, 26, 24, 0.88); --panel-solido: #1e1a18; --borde: rgba(255, 230, 215, 0.13);
     --tinta: #f4ece7; --tinta-suave: #bdaea6; --ladrillo: #ea8b5e; --sobre-ladrillo: #1d1210;
     --sombra: 0 6px 24px rgba(0, 0, 0, 0.45); color-scheme: dark;
   }
@@ -78,11 +79,14 @@
     line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance;
   }
   .resumen { margin: 0; color: var(--tinta-suave); font-size: 0.84rem; font-variant-numeric: tabular-nums; }
-  .btn-ficha {
-    grid-column: 2; grid-row: 1 / span 2; min-height: 44px; padding: 0 14px; border-radius: 10px;
+  .acciones { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: 6px; }
+  .btn-cabeza {
+    min-height: 44px; padding: 0 14px; border-radius: 10px; display: inline-flex; align-items: center; gap: 7px;
     border: 1px solid var(--borde); background: transparent; color: var(--tinta);
     font: 600 0.88rem/1 var(--f-texto); cursor: pointer;
   }
+  .btn-cabeza[hidden] { display: none; }
+  .triangulo { width: 0; height: 0; border-left: 9px solid var(--ladrillo); border-block: 5.5px solid transparent; }
   .btn-ficha[aria-expanded="true"] { background: var(--ladrillo); color: var(--sobre-ladrillo); border-color: transparent; }
   .ficha {
     grid-column: 1 / -1; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--borde);
@@ -127,8 +131,21 @@
     padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
     background: var(--fondo); color: var(--tinta); font: 600 1rem/1.4 var(--f-titulo);
   }
+  .video-capa {
+    width: min(calc(100% - 32px), 960px, calc((100vh - 110px) * 16 / 9));
+    width: min(calc(100% - 32px), 960px, calc((100dvh - 110px) * 16 / 9));
+    max-width: none; padding: 0; overflow: hidden;
+    border: 1px solid var(--borde); border-radius: 14px; background: var(--panel-solido); color: var(--tinta);
+    box-shadow: var(--sombra);
+  }
+  .video-capa::backdrop { background: rgba(15, 11, 9, 0.74); }
+  .video-cabeza { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 6px 6px 16px; }
+  .video-cabeza h2 { margin: 0; font: 600 1rem/1.2 var(--f-titulo); }
+  .video-cabeza span { color: var(--tinta-suave); font: 400 0.84rem/1 var(--f-texto); }
+  .video-capa video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
   @media (max-width: 480px) {
     .chip { padding: 0 12px; font-size: 0.86rem; }
+    .btn-cabeza { padding: 0 11px; }
   }
 </style>
 
@@ -141,7 +158,11 @@
   <header class="cabeza vidrio">
     <h1>Paredón de ladrillos</h1>
     <p class="resumen" id="resumen">30 m de frente · 50 m de lateral · 2 m de alto</p>
-    <button class="btn-ficha" id="btn-ficha" type="button" aria-expanded="false" aria-controls="ficha">Ficha</button>
+    <div class="acciones">
+      <!-- publicar_web.py le saca el «hidden» cuando deja el video.mp4 al lado de la página -->
+      <button class="btn-cabeza" id="btn-video" type="button" aria-haspopup="dialog"><span class="triangulo" aria-hidden="true"></span>Video</button>
+      <button class="btn-cabeza btn-ficha" id="btn-ficha" type="button" aria-expanded="false" aria-controls="ficha">Ficha</button>
+    </div>
     <div class="ficha" id="ficha" hidden>
       <section>
         <h2><span class="muestra hueco"></span><span id="f-frente-titulo">Frente</span></h2>
@@ -174,6 +195,28 @@
 </div>
 
 <div class="cargando" id="cargando">Armando el paredón…</div>
+
+<dialog class="video-capa" id="video-capa" aria-labelledby="video-titulo">
+  <div class="video-cabeza">
+    <h2 id="video-titulo">Video <span>· 32 s</span></h2>
+    <button class="btn-cabeza" id="btn-cerrar-video" type="button" autofocus>Cerrar</button>
+  </div>
+  <video id="video" controls playsinline preload="none"></video>
+</dialog>
+<script>
+  // el video va aparte del 3D: anda aunque los ladrillos no carguen
+  (() => {
+    const capa = document.getElementById('video-capa'), video = document.getElementById('video');
+    document.getElementById('btn-video').addEventListener('click', () => {
+      if (!video.getAttribute('src')) { video.poster = 'video.jpg'; video.src = 'video.mp4'; }
+      capa.showModal();
+      video.play().catch(() => {});
+    });
+    document.getElementById('btn-cerrar-video').addEventListener('click', () => capa.close());
+    capa.addEventListener('click', (ev) => { if (ev.target === capa) capa.close(); });   // tocar fuera cierra
+    capa.addEventListener('close', () => video.pause());
+  })();
+</script>
 
 <script type="importmap">
   {
@@ -660,7 +703,9 @@
   }
 
   irA('aerea', true);
+  const capaVideo = $('video-capa');
   renderer.setAnimationLoop((ahora) => {
+    if (capaVideo.open) return;        // con el video abierto, el 3D no gasta batería
     avanzarViaje(ahora);
     controles.update();
     if (controles.target.y < 0) controles.target.y = 0;

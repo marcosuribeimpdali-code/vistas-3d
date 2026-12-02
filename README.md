@@ -7,6 +7,9 @@ Se publican con GitHub Pages: **https://marcosuribeimpdali-code.github.io/vistas
 |---|---|
 | Paredón de ladrillos | https://marcosuribeimpdali-code.github.io/vistas-3d/paredon-ladrillos/ |
 
+Cada página puede traer su video al lado (`video.mp4`, liviano, de menos de ~16 MB): se abre con el botón
+«Video» de la página.
+
 ## Ojo: este repositorio es público
 
 Todo lo que se sube acá lo puede ver cualquiera, aunque las páginas llevan `noindex` para que no aparezcan en
