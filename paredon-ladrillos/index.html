@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="description" content="Frente de 30 m en ladrillo hueco y lateral de 50 m en ladrillo común, 2 m de alto. Ábrelo y gíralo con el dedo.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Paredón de ladrillos">
+<meta property="og:description" content="Frente de 30 m en ladrillo hueco y lateral de 50 m en ladrillo común, 2 m de alto. Ábrelo y gíralo con el dedo.">
+<meta property="og:url" content="https://marcosuribeimpdali-code.github.io/vistas-3d/paredon-ladrillos/">
+<meta property="og:image" content="https://marcosuribeimpdali-code.github.io/vistas-3d/paredon-ladrillos/vista.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>Paredón de ladrillos</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+  /* Pantalla completa: el paredón en 3D ocupa todo; arriba la ficha, abajo las vistas, sobre vidrio esmerilado */
+  :root {
+    --fondo: #dfe8f1;
+    --panel: rgba(255, 252, 249, 0.88);
+    --borde: rgba(74, 44, 30, 0.14);
+    --tinta: #2b211d;
+    --tinta-suave: #6d5c54;
+    --ladrillo: #b4512a;
+    --sobre-ladrillo: #ffffff;
+    --cota: #f2c230;
+    --sobre-cota: #241a05;
+    --pastilla: rgba(24, 18, 15, 0.6);
+    --sobre-pastilla: #ffffff;
+    --sombra: 0 6px 24px rgba(43, 33, 29, 0.16);
+    --muestra-hueco: repeating-linear-gradient(180deg, #d36f45 0 3px, #c25f37 3px 5px);
+    --muestra-comun: radial-gradient(circle at 30% 40%, #b65a37 0 2px, transparent 3px), #a8462a;
+    --f-titulo: 'Archivo', 'Arial Narrow', system-ui, sans-serif;
+    --f-texto: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --fondo: #151413; --panel: rgba(30, 26, 24, 0.88); --borde: rgba(255, 230, 215, 0.13);
+      --tinta: #f4ece7; --tinta-suave: #bdaea6; --ladrillo: #ea8b5e; --sobre-ladrillo: #1d1210;
+      --sombra: 0 6px 24px rgba(0, 0, 0, 0.45); color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --fondo: #151413; --panel: rgba(30, 26, 24, 0.88); --borde: rgba(255, 230, 215, 0.13);
+    --tinta: #f4ece7; --tinta-suave: #bdaea6; --ladrillo: #ea8b5e; --sobre-ladrillo: #1d1210;
+    --sombra: 0 6px 24px rgba(0, 0, 0, 0.45); color-scheme: dark;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { background: var(--fondo); color: var(--tinta); font-family: var(--f-texto); overflow: hidden; }
+  #lienzo { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+  .capa {
+    position: fixed; inset: 0; pointer-events: none;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: calc(env(safe-area-inset-top, 0px) + 12px) calc(env(safe-area-inset-bottom, 0px) + 12px);
+  }
+  .capa > * { pointer-events: auto; }
+  .vidrio {
+    background: var(--panel); border: 1px solid var(--borde); border-radius: 14px; box-shadow: var(--sombra);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  }
+
+  .cabeza {
+    align-self: flex-start; width: min(100%, 400px); padding: 12px 12px 12px 16px;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 2px; align-items: center;
+  }
+  h1 {
+    margin: 0; font-family: var(--f-titulo); font-weight: 700; font-size: clamp(1.15rem, 4.4vw, 1.45rem);
+    line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance;
+  }
+  .resumen { margin: 0; color: var(--tinta-suave); font-size: 0.84rem; font-variant-numeric: tabular-nums; }
+  .btn-ficha {
+    grid-column: 2; grid-row: 1 / span 2; min-height: 44px; padding: 0 14px; border-radius: 10px;
+    border: 1px solid var(--borde); background: transparent; color: var(--tinta);
+    font: 600 0.88rem/1 var(--f-texto); cursor: pointer;
+  }
+  .btn-ficha[aria-expanded="true"] { background: var(--ladrillo); color: var(--sobre-ladrillo); border-color: transparent; }
+  .ficha {
+    grid-column: 1 / -1; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--borde);
+    display: grid; gap: 12px; font-size: 0.88rem; line-height: 1.45;
+  }
+  .ficha h2 {
+    margin: 0 0 2px; display: flex; align-items: center; gap: 8px;
+    font-family: var(--f-titulo); font-size: 0.98rem; font-weight: 600;
+  }
+  .ficha p { margin: 0; }
+  .cifras { color: var(--tinta-suave); font-variant-numeric: tabular-nums; }
+  .muestra { width: 26px; height: 12px; border-radius: 2px; flex: none; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18); }
+  .muestra.hueco { background: var(--muestra-hueco); }
+  .muestra.comun { background: var(--muestra-comun); }
+
+  .pie { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .ayuda {
+    margin: 0; padding: 6px 12px; border-radius: 999px; font-size: 0.8rem;
+    background: var(--pastilla); color: var(--sobre-pastilla); transition: opacity 0.4s;
+  }
+  .ayuda.ida { opacity: 0; }
+  .barra { width: min(100%, 760px); padding: 6px; display: flex; gap: 6px; align-items: center; }
+  .carril { flex: 1; min-width: 0; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .carril::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: none; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid transparent;
+    background: transparent; color: var(--tinta); font: 500 0.9rem/1 var(--f-texto); white-space: nowrap; cursor: pointer;
+  }
+  .chip[aria-current="true"] { background: var(--ladrillo); color: var(--sobre-ladrillo); font-weight: 600; }
+  .interruptor { display: inline-flex; align-items: center; gap: 8px; border-color: var(--borde); }
+  .interruptor .marca { width: 12px; height: 12px; border-radius: 3px; background: var(--cota); }
+  .interruptor[aria-pressed="false"] .marca { background: transparent; box-shadow: inset 0 0 0 1.5px var(--tinta-suave); }
+  button:focus-visible { outline: 2px solid var(--ladrillo); outline-offset: 2px; }
+
+  .cota-txt {
+    position: fixed; left: 0; top: 0; pointer-events: none; white-space: nowrap;
+    padding: 3px 8px; border-radius: 6px; background: var(--cota); color: var(--sobre-cota);
+    font: 700 0.95rem/1.2 var(--f-titulo); font-variant-numeric: tabular-nums; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  }
+  .cargando {
+    position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; text-align: center;
+    padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
+    background: var(--fondo); color: var(--tinta); font: 600 1rem/1.4 var(--f-titulo);
+  }
+  @media (max-width: 480px) {
+    .chip { padding: 0 12px; font-size: 0.86rem; }
+  }
+</style>
+
+</head>
+<body>
+<canvas id="lienzo" aria-label="El paredón en 3D: arrastra para girarlo"></canvas>
+<div id="cotas" aria-hidden="true"></div>
+
+<div class="capa">
+  <header class="cabeza vidrio">
+    <h1>Paredón de ladrillos</h1>
+    <p class="resumen" id="resumen">30 m de frente · 50 m de lateral · 2 m de alto</p>
+    <button class="btn-ficha" id="btn-ficha" type="button" aria-expanded="false" aria-controls="ficha">Ficha</button>
+    <div class="ficha" id="ficha" hidden>
+      <section>
+        <h2><span class="muestra hueco"></span><span id="f-frente-titulo">Frente</span></h2>
+        <p id="f-frente-texto"></p>
+        <p class="cifras" id="f-frente-cifras"></p>
+      </section>
+      <section>
+        <h2><span class="muestra comun"></span><span id="f-lateral-titulo">Lateral</span></h2>
+        <p id="f-lateral-texto"></p>
+        <p class="cifras" id="f-lateral-cifras"></p>
+      </section>
+      <p class="cifras" id="f-nota"></p>
+    </div>
+  </header>
+
+  <div class="pie">
+    <p class="ayuda" id="ayuda">Un dedo gira · dos dedos acercan y mueven</p>
+    <nav class="barra vidrio" aria-label="Vistas del paredón">
+      <div class="carril" id="carril">
+        <button class="chip" type="button" data-vista="aerea">Desde arriba</button>
+        <button class="chip" type="button" data-vista="esquina">Esquina</button>
+        <button class="chip" type="button" data-vista="frente">Frente</button>
+        <button class="chip" type="button" data-vista="lateral">Lateral</button>
+        <button class="chip" type="button" data-vista="hueco">Ladrillo hueco</button>
+        <button class="chip" type="button" data-vista="comun">Ladrillo común</button>
+      </div>
+      <button class="chip interruptor" id="btn-medidas" type="button" aria-pressed="true"><span class="marca"></span>Medidas</button>
+    </nav>
+  </div>
+</div>
+
+<div class="cargando" id="cargando">Armando el paredón…</div>
+
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+</script>
+<script type="module">
+  import * as THREE from 'three';
+  import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+  const $ = (id) => document.getElementById(id);
+  const cargando = $('cargando');
+  const num = (n, dec = 0) => n.toLocaleString('es-AR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  const cm = (m) => num(m * 100, Math.abs(m * 100 - Math.round(m * 100)) > 1e-6 ? 1 : 0);
+
+  // ------------------------------------------------------------------ datos (los arma scripts/escena.py)
+  let datos;
+  try {
+    datos = await (await fetch('ladrillos.json')).json();
+  } catch (e) {
+    cargando.textContent = 'No se pudieron cargar los ladrillos. Vuelve a abrir la página.';
+    throw e;
+  }
+  const M = datos.medidas, L = datos.ladrillos, D = datos.datos;
+
+  // la ficha, con las cifras reales del modelo
+  $('resumen').textContent = `${num(M.frente)} m de frente · ${num(M.lateral)} m de lateral · ${num(M.alto)} m de alto`;
+  const dims = (l) => `${cm(l.alto)} × ${cm(l.ancho)} × ${cm(l.largo)} cm`;
+  $('f-frente-titulo').textContent = `Frente · ${num(M.frente)} m`;
+  $('f-frente-texto').textContent = `Ladrillo cerámico hueco ${dims(L.hueco)}, de ${L.hueco.tubos[0] * L.hueco.tubos[1]} tubos. Muro de ${cm(M.espesor_frente)} cm.`;
+  $('f-frente-cifras').textContent = `${num(D.frente.ladrillos)} ladrillos · ${D.frente.hiladas} hiladas · junta de ${cm(D.frente.junta_h)} cm`;
+  $('f-lateral-titulo').textContent = `Lateral · ${num(M.lateral)} m`;
+  $('f-lateral-texto').textContent = `Ladrillo común ${cm(L.comun.largo)} × ${cm(L.comun.ancho)} × ${cm(L.comun.alto)} cm, en soga. Muro de ${cm(M.espesor_lateral)} cm.`;
+  $('f-lateral-cifras').textContent = `${num(D.lateral.ladrillos)} ladrillos · ${D.lateral.hiladas} hiladas · junta de ${cm(D.lateral.junta_h)} cm`;
+  $('f-nota').textContent = `Ladrillo a la vista, sin revoque. ${num(D.frente.ladrillos + D.lateral.ladrillos)} ladrillos en total.`;
+  cargando.textContent = `Armando ${num(D.frente.ladrillos + D.lateral.ladrillos)} ladrillos…`;
+  await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+
+  // ------------------------------------------------------------------ escena
+  const lienzo = $('lienzo');
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true });
+  } catch (e) {
+    cargando.textContent = 'Este navegador no puede mostrar 3D. Prueba con Chrome o Safari actualizados.';
+    throw e;
+  }
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setSize(innerWidth, innerHeight, false);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.2;
+
+  const escena = new THREE.Scene();
+  const HORIZONTE = new THREE.Color('#dbe6f0');
+  escena.fog = new THREE.Fog(HORIZONTE, 120, 700);
+  escena.background = HORIZONTE;
+  // el cielo es una cúpula que acompaña a la cámara: celeste arriba y, en el horizonte, el mismo color de la
+  // niebla, así el suelo se pierde a lo lejos sin que se vea dónde termina
+  const cupula = new THREE.Mesh(new THREE.SphereGeometry(1200, 32, 16), new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false,
+    uniforms: { arriba: { value: new THREE.Color('#4a82c8') }, horizonte: { value: HORIZONTE } },
+    vertexShader: `varying vec3 vDir;
+      void main() { vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform vec3 arriba; uniform vec3 horizonte; varying vec3 vDir;
+      void main() {
+        gl_FragColor = vec4(mix(horizonte, arriba, pow(max(vDir.y, 0.0), 0.5)), 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  }));
+  cupula.renderOrder = -1;
+  escena.add(cupula);
+
+  // ------------------------------------------------------------------ texturas dibujadas acá mismo (sin imágenes)
+  function azar(s) {
+    return () => {
+      s |= 0; s = (s + 0x6d2b79f5) | 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  // ruido que se repite sin costura: cada octava es una grilla chica agrandada con suavizado
+  function ruido(tam, octavas, semilla, fondo = null) {
+    const r = azar(semilla);
+    const c = fondo || document.createElement('canvas');
+    if (!fondo) { c.width = c.height = tam; }
+    const g = c.getContext('2d');
+    if (!fondo) { g.fillStyle = '#808080'; g.fillRect(0, 0, tam, tam); }
+    for (const [n, alfa] of octavas) {
+      const o = document.createElement('canvas');
+      o.width = o.height = n + 1;
+      const og = o.getContext('2d');
+      const img = og.createImageData(n + 1, n + 1);
+      const v = Array.from({ length: n * n }, () => r() * 255);
+      for (let y = 0; y <= n; y++) for (let x = 0; x <= n; x++) {
+        const k = v[(y % n) * n + (x % n)], i = (y * (n + 1) + x) * 4;
+        img.data[i] = img.data[i + 1] = img.data[i + 2] = k; img.data[i + 3] = 255;
+      }
+      og.putImageData(img, 0, 0);
+      const celda = tam / n;
+      g.globalAlpha = alfa; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+      g.drawImage(o, -celda / 2, -celda / 2, celda * (n + 1), celda * (n + 1));
+    }
+    g.globalAlpha = 1;
+    return c;
+  }
+  // pasa el gris a un rango de colores (de a hacia b), con más o menos contraste
+  function tenir(c, a, b, contraste = 1) {
+    const g = c.getContext('2d');
+    const img = g.getImageData(0, 0, c.width, c.height);
+    const A = new THREE.Color(a), B = new THREE.Color(b);
+    for (let i = 0; i < img.data.length; i += 4) {
+      const t = Math.min(1, Math.max(0, (img.data[i] / 255 - 0.5) * contraste + 0.5));
+      img.data[i] = (A.r + (B.r - A.r) * t) * 255;
+      img.data[i + 1] = (A.g + (B.g - A.g) * t) * 255;
+      img.data[i + 2] = (A.b + (B.b - A.b) * t) * 255;
+    }
+    g.putImageData(img, 0, 0);
+    return c;
+  }
+  function textura(c, color, repetir = 1) {
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(repetir, repetir);
+    t.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    return t;
+  }
+  // el rayado del cerámico hueco: 15 rayas a lo alto de la cara de 18 cm (una cada 1,2 cm)
+  function rayas(tam, n) {
+    const c = document.createElement('canvas');
+    c.width = c.height = tam;
+    const g = c.getContext('2d');
+    for (let y = 0; y < tam; y++) {
+      const v = 128 + 110 * Math.sin((y / tam) * n * 2 * Math.PI);
+      g.fillStyle = `rgb(${v},${v},${v})`;
+      g.fillRect(0, y, tam, 1);
+    }
+    return ruido(tam, [[32, 0.18], [128, 0.12]], 7, c);
+  }
+
+  const grano = (s) => ruido(256, [[16, 0.5], [64, 0.45], [256, 0.35]], s);
+  const TEX = {
+    comunColor: textura(tenir(ruido(256, [[6, 0.7], [24, 0.5], [96, 0.35]], 11), '#c9b6ae', '#ffffff', 1.6), true),
+    comunRelieve: textura(grano(12), false),
+    huecoColor: textura(tenir(ruido(256, [[8, 0.6], [48, 0.3]], 21), '#e6dbd6', '#ffffff', 1.3), true),
+    huecoRelieve: textura(rayas(256, 15), false),
+    morteroRelieve: textura(ruido(256, [[64, 0.5], [256, 0.6]], 31), false),
+    tierra: textura(tenir(ruido(512, [[4, 0.6], [16, 0.5], [64, 0.45], [256, 0.4]], 41), '#8f7d69', '#cdbda8', 1.4), true, 300),
+    tierraRelieve: textura(ruido(512, [[32, 0.5], [128, 0.5], [512, 0.5]], 42), false, 300),
+  };
+
+  // ------------------------------------------------------------------ materiales
+  const MAT = {
+    comun: new THREE.MeshStandardMaterial({ map: TEX.comunColor, bumpMap: TEX.comunRelieve, bumpScale: 2.2, roughness: 0.93 }),
+    hueco: new THREE.MeshStandardMaterial({ map: TEX.huecoColor, bumpMap: TEX.huecoRelieve, bumpScale: 1.6, roughness: 0.86 }),
+    mortero: new THREE.MeshStandardMaterial({ color: '#a39d94', bumpMap: TEX.morteroRelieve, bumpScale: 1.5, roughness: 0.97 }),
+    tierra: new THREE.MeshStandardMaterial({ map: TEX.tierra, bumpMap: TEX.tierraRelieve, bumpScale: 2.0, roughness: 1 }),
+    cota: new THREE.MeshBasicMaterial({ color: '#f2c230', fog: false }),
+  };
+  // cada ladrillo toma otro pedazo de la textura, para que 5.000 ladrillos no muestren la misma mancha
+  function conDesfase(mat) {
+    const m = mat.clone();
+    m.onBeforeCompile = (s) => {
+      s.vertexShader = s.vertexShader
+        .replace('#include <common>', '#include <common>\nattribute vec2 desfase;')
+        .replace('#include <uv_vertex>', `#include <uv_vertex>
+          #ifdef USE_MAP
+            vMapUv = vMapUv * 0.5 + desfase;
+          #endif
+          #ifdef USE_BUMPMAP
+            vBumpMapUv = vBumpMapUv * 0.5 + desfase;
+          #endif`);
+    };
+    return m;
+  }
+
+  // el tono de cada ladrillo (igual que en Blender): de rojo quemado a naranjo claro
+  const RAMPAS = {
+    hueco: [[0, [0.72, 0.36, 0.21]], [0.5, [0.78, 0.42, 0.25]], [1, [0.84, 0.48, 0.30]]],
+    comun: [[0, [0.40, 0.16, 0.08]], [0.05, [0.55, 0.23, 0.12]], [0.4, [0.68, 0.32, 0.18]], [1, [0.82, 0.47, 0.30]]],
+  };
+  function tono(tipo, t) {
+    const r = RAMPAS[tipo];
+    let k = 0;
+    while (k < r.length - 2 && t > r[k + 1][0]) k++;
+    const [t0, a] = r[k], [t1, b] = r[k + 1];
+    const f = Math.min(1, Math.max(0, (t - t0) / (t1 - t0)));
+    return new THREE.Color().setRGB(...a.map((x, i) => x + (b[i] - x) * f), THREE.SRGBColorSpace);
+  }
+
+  // ------------------------------------------------------------------ ladrillos y juntas
+  const cubo = new THREE.BoxGeometry(1, 1, 1);
+  const matriz = (e) => new THREE.Matrix4().set(...e, 0, 0, 0, 1);
+
+  function muro(tipo) {
+    const lista = datos[tipo];
+    const enteros = lista.filter((l) => !l.tubos.length);
+    const geo = cubo.clone();
+    const r = azar(tipo === 'hueco' ? 5 : 9);
+    const desf = new Float32Array(enteros.length * 2).map(() => r() * 0.5);
+    geo.setAttribute('desfase', new THREE.InstancedBufferAttribute(desf, 2));
+    const im = new THREE.InstancedMesh(geo, conDesfase(MAT[tipo]), enteros.length);
+    enteros.forEach((l, i) => {
+      im.setMatrixAt(i, matriz(l.m));
+      im.setColorAt(i, tono(tipo, l.tono));
+    });
+    im.castShadow = im.receiveShadow = true;
+    im.computeBoundingSphere();
+    escena.add(im);
+    const puntas = lista.filter((l) => l.tubos.length);
+    if (puntas.length) escena.add(conTubos(tipo, puntas));
+  }
+
+  function cortes(a, b, n, pared, tabique) {
+    const w = (b - a - 2 * pared - (n - 1) * tabique) / n;
+    const xs = [a, a + pared];
+    for (let i = 0; i < n; i++) {
+      xs.push(xs[xs.length - 1] + w);
+      if (i < n - 1) xs.push(xs[xs.length - 1] + tabique);
+    }
+    xs.push(b);
+    return xs;
+  }
+
+  // los ladrillos huecos de las puntas del muro, con sus 12 tubos de verdad (los demás no los muestran)
+  function conTubos(tipo, puntas) {
+    const lad = L[tipo];
+    const [cols, filas] = lad.tubos;
+    const pos = [], uv = [], col = [];
+    const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3();
+    for (const l of puntas) {
+      const e = l.m;
+      const sx = Math.hypot(e[0], e[4], e[8]), sy = Math.hypot(e[1], e[5], e[9]), sz = Math.hypot(e[2], e[6], e[10]);
+      const m = matriz(e), color = tono(tipo, l.tono);
+      const cara = (pts, normal) => {
+        a.set(...pts[0]); b.set(...pts[1]); c.set(...pts[2]);
+        n.subVectors(b, a).cross(c.clone().sub(b));
+        if (n.dot(new THREE.Vector3(...normal)) < 0) pts = pts.slice().reverse();
+        const q = pts.map((p) => new THREE.Vector3(...p).applyMatrix4(m));
+        for (const i of [0, 1, 2, 0, 2, 3]) { pos.push(q[i].x, q[i].y, q[i].z); col.push(color.r, color.g, color.b); }
+        uv.push(0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1);
+      };
+      const h = 0.5;
+      cara([[-h, -h, -h], [h, -h, -h], [h, -h, h], [-h, -h, h]], [0, -1, 0]);
+      cara([[-h, h, -h], [h, h, -h], [h, h, h], [-h, h, h]], [0, 1, 0]);
+      cara([[-h, -h, -h], [h, -h, -h], [h, h, -h], [-h, h, -h]], [0, 0, -1]);
+      cara([[-h, -h, h], [h, -h, h], [h, h, h], [-h, h, h]], [0, 0, 1]);
+      for (const s of [-1, 1]) {
+        const xe = s * h;
+        if (!l.tubos.includes(s)) {
+          cara([[xe, -h, -h], [xe, -h, h], [xe, h, h], [xe, h, -h]], [s, 0, 0]);
+          continue;
+        }
+        const zs = cortes(-h, h, cols, lad.pared / sz, lad.tabique / sz);
+        const ys = cortes(-h, h, filas, lad.pared / sy, lad.tabique / sy);
+        const xi = xe - (s * lad.hondo_tubo) / sx;
+        for (let i = 0; i < zs.length - 1; i++) for (let j = 0; j < ys.length - 1; j++) {
+          const [za, zb, ya, yb] = [zs[i], zs[i + 1], ys[j], ys[j + 1]];
+          if (i % 2 && j % 2) {
+            cara([[xi, ya, za], [xi, ya, zb], [xi, yb, zb], [xi, yb, za]], [s, 0, 0]);
+            cara([[xe, ya, za], [xe, ya, zb], [xi, ya, zb], [xi, ya, za]], [0, 1, 0]);
+            cara([[xe, yb, za], [xe, yb, zb], [xi, yb, zb], [xi, yb, za]], [0, -1, 0]);
+            cara([[xe, ya, za], [xe, yb, za], [xi, yb, za], [xi, ya, za]], [0, 0, 1]);
+            cara([[xe, ya, zb], [xe, yb, zb], [xi, yb, zb], [xi, ya, zb]], [0, 0, -1]);
+          } else {
+            cara([[xe, ya, za], [xe, ya, zb], [xe, yb, zb], [xe, yb, za]], [s, 0, 0]);
+          }
+        }
+      }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    geo.computeVertexNormals();
+    const mat = MAT[tipo].clone();
+    mat.vertexColors = true;
+    const malla = new THREE.Mesh(geo, mat);
+    malla.castShadow = malla.receiveShadow = true;
+    return malla;
+  }
+
+  function juntas() {
+    const j = datos.juntas, n = j.length / 6;
+    const im = new THREE.InstancedMesh(cubo, MAT.mortero, n);
+    const m = new THREE.Matrix4(), p = new THREE.Vector3(), s = new THREE.Vector3(), q = new THREE.Quaternion();
+    for (let i = 0; i < n; i++) {
+      const k = i * 6;
+      p.set((j[k] + j[k + 3]) / 2, (j[k + 1] + j[k + 4]) / 2, (j[k + 2] + j[k + 5]) / 2);
+      s.set(j[k + 3] - j[k], j[k + 4] - j[k + 1], j[k + 5] - j[k + 2]);
+      im.setMatrixAt(i, m.compose(p, q, s));
+    }
+    im.receiveShadow = true;
+    im.computeBoundingSphere();
+    escena.add(im);
+  }
+
+  muro('hueco');
+  muro('comun');
+  juntas();
+
+  // ------------------------------------------------------------------ suelo y luz
+  const centro = new THREE.Vector3(M.frente / 2, 0, -M.lateral / 2);
+  const suelo = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400), MAT.tierra);
+  suelo.rotation.x = -Math.PI / 2;
+  suelo.position.copy(centro);
+  suelo.receiveShadow = true;
+  escena.add(suelo);
+
+  escena.add(new THREE.HemisphereLight('#d6e4f5', '#8a7660', 1.9));
+  const sol = new THREE.DirectionalLight('#fff4e5', 2.9);
+  // el mismo sol de los renders: de frente y de costado, rasante sobre las dos caras de afuera
+  sol.position.copy(centro).add(new THREE.Vector3(-0.31, 0.77, 0.56).multiplyScalar(120));
+  sol.target.position.copy(centro);
+  sol.castShadow = true;
+  sol.shadow.mapSize.set(2048, 2048);
+  Object.assign(sol.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 10, far: 260 });
+  sol.shadow.bias = -0.0004;
+  sol.shadow.normalBias = 0.03;
+  escena.add(sol, sol.target);
+
+  // ------------------------------------------------------------------ medidas
+  const cotas = new THREE.Group();
+  const barra = (desde, hasta, grosor = 0.09) => {
+    const d = new THREE.Vector3().subVectors(hasta, desde);
+    const g = new THREE.Mesh(cubo, MAT.cota);
+    g.position.copy(desde).addScaledVector(d, 0.5);
+    g.scale.set(Math.abs(d.x) || grosor, Math.abs(d.y) || grosor, Math.abs(d.z) || grosor);
+    cotas.add(g);
+  };
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const y0 = 0.04;
+  barra(V(0, y0, 1.6), V(M.frente, y0, 1.6));
+  barra(V(0, y0, 1.1), V(0, y0, 2.1)); barra(V(M.frente, y0, 1.1), V(M.frente, y0, 2.1));
+  barra(V(-1.6, y0, 0), V(-1.6, y0, -M.lateral));
+  barra(V(-2.1, y0, 0), V(-1.1, y0, 0)); barra(V(-2.1, y0, -M.lateral), V(-1.1, y0, -M.lateral));
+  barra(V(M.frente + 1.2, 0, 1.6), V(M.frente + 1.2, M.alto, 1.6), 0.06);
+  barra(V(M.frente + 0.9, M.alto, 1.6), V(M.frente + 1.5, M.alto, 1.6), 0.06);
+  escena.add(cotas);
+  const capaCotas = $('cotas');
+  const etiquetas = [
+    [V(M.frente / 2, y0, 1.6), `${num(M.frente)} m`],
+    [V(-1.6, y0, -M.lateral / 2), `${num(M.lateral)} m`],
+    [V(M.frente + 1.2, M.alto + 0.4, 1.6), `${num(M.alto)} m de alto`],
+  ].map(([punto, texto]) => {
+    const el = document.createElement('div');
+    el.className = 'cota-txt';
+    el.textContent = texto;
+    capaCotas.append(el);
+    return { punto, el };
+  });
+
+  // ------------------------------------------------------------------ cámara y vistas
+  const camara = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.05, 3000);
+  const controles = new OrbitControls(camara, lienzo);
+  controles.enableDamping = true;
+  controles.dampingFactor = 0.08;
+  controles.maxPolarAngle = Math.PI / 2 - 0.03;
+  controles.minDistance = 0.5;
+  controles.maxDistance = 160;
+  controles.screenSpacePanning = true;
+
+  // desde dónde mira cada vista (las mismas cámaras de los renders) y su lente en mm
+  const VISTAS = {
+    aerea: { desde: V(-16, 22, 18), mira: V(9, 0, -17), lente: 24, alejar: true,
+             retrato: { desde: V(16, 72, 10), mira: V(13, 0, -22), fov: 58 } },   // celular parado: casi en planta
+    esquina: { desde: V(-8, 1.65, 9), mira: V(10, 1, -3), lente: 24,
+               retrato: { desde: V(-7, 1.65, 8), mira: V(0, 1.0, 0), fov: 62 } },
+    frente: { desde: V(20, 1.65, 10), mira: V(9, 1, 0), lente: 22,
+              retrato: { desde: V(26, 1.65, 9), mira: V(13, 1.0, 0), fov: 62 } },
+    lateral: { desde: V(-6, 1.65, 4), mira: V(0, 0.9, -26), lente: 30,
+               retrato: { desde: V(-5.5, 1.65, 3), mira: V(0, 0.9, -18), fov: 62 } },
+    hueco: { desde: V(31.1, 1.35, 0.95), mira: V(29.7, 1.0, -0.09), lente: 45, cotas: false },
+    comun: { desde: V(-1.25, 1.25, -10), mira: V(0, 1.0, -10.9), lente: 45, cotas: false },
+  };
+  // en pantallas angostas se abre un poco el lente y se recortan los costados; solo la vista desde arriba
+  // retrocede para que entre la L entera (y con el celular parado tiene su propia cámara)
+  function encuadre(v) {
+    const aspecto = innerWidth / innerHeight;
+    if (v.retrato && aspecto < 0.8) {
+      return { desde: v.retrato.desde.clone(), mira: v.retrato.mira.clone(), fov: v.retrato.fov };
+    }
+    const hObj = 2 * Math.atan(18 / v.lente);
+    const vMin = 2 * Math.atan(12 / v.lente);
+    const vfov = Math.min(Math.max(2 * Math.atan(Math.tan(hObj / 2) / aspecto), vMin), THREE.MathUtils.degToRad(62));
+    const hReal = 2 * Math.atan(Math.tan(vfov / 2) * aspecto);
+    const k = v.alejar ? Math.max(1, Math.tan(hObj / 2) / Math.tan(hReal / 2)) : 1;
+    const desde = v.mira.clone().addScaledVector(v.desde.clone().sub(v.mira), k);
+    return { desde, mira: v.mira.clone(), fov: THREE.MathUtils.radToDeg(vfov) };
+  }
+
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+  let viaje = null, vistaActual = 'aerea';
+  let medidasPedidas = true;
+  function mostrarCotas() {
+    const si = medidasPedidas && VISTAS[vistaActual].cotas !== false;
+    cotas.visible = si;
+    capaCotas.hidden = !si;
+  }
+  function irA(nombre, inmediato = false) {
+    vistaActual = nombre;
+    mostrarCotas();
+    if (!inmediato) tocada = false;
+    const destino = encuadre(VISTAS[nombre]);
+    for (const b of document.querySelectorAll('[data-vista]')) {
+      const es = b.dataset.vista === nombre;
+      b.setAttribute('aria-current', String(es));
+      if (es && !inmediato) b.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' });
+    }
+    if (inmediato || quieto.matches) {
+      camara.position.copy(destino.desde); controles.target.copy(destino.mira);
+      camara.fov = destino.fov; camara.updateProjectionMatrix();
+      viaje = null;
+      return;
+    }
+    viaje = { t0: performance.now(), dur: 1100, de: { desde: camara.position.clone(), mira: controles.target.clone(), fov: camara.fov }, a: destino };
+  }
+  function avanzarViaje(ahora) {
+    if (!viaje) return;
+    const t = Math.min(1, (ahora - viaje.t0) / viaje.dur);
+    const f = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    camara.position.lerpVectors(viaje.de.desde, viaje.a.desde, f);
+    controles.target.lerpVectors(viaje.de.mira, viaje.a.mira, f);
+    camara.fov = viaje.de.fov + (viaje.a.fov - viaje.de.fov) * f;
+    camara.updateProjectionMatrix();
+    if (t >= 1) viaje = null;
+  }
+  let tocada = false;    // si la persona ya movió la cámara, girar el celular no se la cambia
+  controles.addEventListener('start', () => {
+    viaje = null;
+    tocada = true;
+    $('ayuda').classList.add('ida');
+  });
+
+  $('carril').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-vista]');
+    if (b) irA(b.dataset.vista);
+  });
+  $('btn-medidas').addEventListener('click', (ev) => {
+    const b = ev.currentTarget;
+    medidasPedidas = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', String(medidasPedidas));
+    if (medidasPedidas && VISTAS[vistaActual].cotas === false) irA('aerea');
+    mostrarCotas();
+  });
+  $('btn-ficha').addEventListener('click', (ev) => {
+    const b = ev.currentTarget;
+    const abrir = b.getAttribute('aria-expanded') !== 'true';
+    b.setAttribute('aria-expanded', String(abrir));
+    $('ficha').hidden = !abrir;
+  });
+  if (!matchMedia('(pointer: coarse)').matches) {
+    $('ayuda').textContent = 'Arrastra para girar · rueda para acercar · clic derecho para mover';
+  }
+
+  function ajustar() {
+    renderer.setSize(innerWidth, innerHeight, false);
+    camara.aspect = innerWidth / innerHeight;
+    camara.updateProjectionMatrix();
+    if (!viaje && !tocada) irA(vistaActual, true);
+  }
+  addEventListener('resize', ajustar);
+
+  const p = new THREE.Vector3();
+  function ubicarCotas() {
+    if (capaCotas.hidden) return;
+    for (const { punto, el } of etiquetas) {
+      p.copy(punto).project(camara);
+      const dentro = p.z < 1 && Math.abs(p.x) < 1.05 && Math.abs(p.y) < 1.05;
+      el.hidden = !dentro;
+      if (dentro) {
+        const medio = el.offsetWidth / 2 + 8;
+        const x = Math.min(Math.max(((p.x + 1) / 2) * innerWidth, medio), innerWidth - medio);
+        el.style.transform = `translate(${x}px, ${((1 - p.y) / 2) * innerHeight}px) translate(-50%, -50%)`;
+      }
+    }
+  }
+
+  irA('aerea', true);
+  renderer.setAnimationLoop((ahora) => {
+    avanzarViaje(ahora);
+    controles.update();
+    if (controles.target.y < 0) controles.target.y = 0;
+    cupula.position.copy(camara.position);
+    ubicarCotas();
+    renderer.render(escena, camara);
+  });
+  cargando.hidden = true;
+</script>
+
+</body>
+</html>

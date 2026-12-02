@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Vistas 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=Inter:wght@400;500&display=swap">
+<style>
+  /* Una columna de fichas: foto, nombre y una línea; cada ficha abre su vista 3D */
+  :root {
+    --fondo: #f4f1ee; --ficha: #ffffff; --borde: rgba(74, 44, 30, 0.12);
+    --tinta: #2b211d; --tinta-suave: #6d5c54; --ladrillo: #b4512a;
+    --f-titulo: 'Archivo', 'Arial Narrow', system-ui, sans-serif;
+    --f-texto: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --fondo: #151413; --ficha: #211d1b; --borde: rgba(255, 230, 215, 0.12);
+            --tinta: #f4ece7; --tinta-suave: #bdaea6; --ladrillo: #ea8b5e; color-scheme: dark; }
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--fondo); color: var(--tinta); font: 16px/1.5 var(--f-texto);
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: calc(env(safe-area-inset-top, 0px) + 32px) calc(env(safe-area-inset-bottom, 0px) + 32px);
+  }
+  main { max-width: 640px; margin: 0 auto; display: grid; gap: 20px; }
+  h1 { margin: 0; font: 700 clamp(1.6rem, 6vw, 2.2rem)/1.1 var(--f-titulo); letter-spacing: -0.01em; }
+  .bajada { margin: 4px 0 0; color: var(--tinta-suave); }
+  .fichas { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .ficha a {
+    display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 14px; align-items: center;
+    padding: 10px; border-radius: 14px; background: var(--ficha); border: 1px solid var(--borde);
+    color: inherit; text-decoration: none;
+  }
+  .ficha a:hover, .ficha a:focus-visible { border-color: var(--ladrillo); outline: none; }
+  .ficha img { width: 100%; aspect-ratio: 1200 / 630; object-fit: cover; border-radius: 8px; display: block; }
+  .ficha h2 { margin: 0; font: 600 1.1rem/1.2 var(--f-titulo); }
+  .ficha p { margin: 2px 0 0; color: var(--tinta-suave); font-size: 0.9rem; }
+  .ficha .abrir { color: var(--ladrillo); font-weight: 500; font-size: 0.9rem; }
+  @media (max-width: 420px) { .ficha a { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Vistas 3D</h1>
+    <p class="bajada">Modelos para abrir en el celular y girar con el dedo, sin instalar nada.</p>
+  </header>
+  <ul class="fichas">
+    <!-- cada vista nueva: su carpeta con index.html y una ficha acá -->
+    <li class="ficha">
+      <a href="paredon-ladrillos/">
+        <img src="paredon-ladrillos/vista.jpg" alt="Esquina del paredón: ladrillo hueco al frente y ladrillo común al costado" loading="lazy">
+        <div>
+          <h2>Paredón de ladrillos</h2>
+          <p>Frente de 30 m en ladrillo hueco y lateral de 50 m en ladrillo común, 2 m de alto.</p>
+          <span class="abrir">Abrir en 3D →</span>
+        </div>
+      </a>
+    </li>
+  </ul>
+</main>
+</body>
+</html>
