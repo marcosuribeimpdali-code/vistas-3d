@@ -160,7 +160,7 @@
     <p class="resumen" id="resumen">30 m de frente · 50 m de lateral · 2 m de alto</p>
     <div class="acciones">
       <!-- publicar_web.py le saca el «hidden» cuando deja el video.mp4 al lado de la página -->
-      <button class="btn-cabeza" id="btn-video" type="button" aria-haspopup="dialog"><span class="triangulo" aria-hidden="true"></span>Video</button>
+      <button class="btn-cabeza" id="btn-video" type="button" aria-haspopup="dialog" hidden><span class="triangulo" aria-hidden="true"></span>Video</button>
       <button class="btn-cabeza btn-ficha" id="btn-ficha" type="button" aria-expanded="false" aria-controls="ficha">Ficha</button>
     </div>
     <div class="ficha" id="ficha" hidden>
@@ -244,6 +244,9 @@
     throw e;
   }
   const M = datos.medidas, L = datos.ladrillos, D = datos.datos;
+  // las vistas, el sol y las cotas están escritas con el lateral a la izquierda; a la derecha se reflejan
+  const ESPEJO = datos.lado === 'derecha';
+  const X = (x) => (ESPEJO ? M.frente - x : x);
 
   // la ficha, con las cifras reales del modelo
   $('resumen').textContent = `${num(M.frente)} m de frente · ${num(M.lateral)} m de lateral · ${num(M.alto)} m de alto`;
@@ -536,7 +539,7 @@
   escena.add(new THREE.HemisphereLight('#d6e4f5', '#8a7660', 1.9));
   const sol = new THREE.DirectionalLight('#fff4e5', 2.9);
   // el mismo sol de los renders: de frente y de costado, rasante sobre las dos caras de afuera
-  sol.position.copy(centro).add(new THREE.Vector3(-0.31, 0.77, 0.56).multiplyScalar(120));
+  sol.position.copy(centro).add(new THREE.Vector3(ESPEJO ? 0.31 : -0.31, 0.77, 0.56).multiplyScalar(120));
   sol.target.position.copy(centro);
   sol.castShadow = true;
   sol.shadow.mapSize.set(2048, 2048);
@@ -554,7 +557,7 @@
     g.scale.set(Math.abs(d.x) || grosor, Math.abs(d.y) || grosor, Math.abs(d.z) || grosor);
     cotas.add(g);
   };
-  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const V = (x, y, z) => new THREE.Vector3(X(x), y, z);       // un punto de las cotas o de las vistas
   const y0 = 0.04;
   barra(V(0, y0, 1.6), V(M.frente, y0, 1.6));
   barra(V(0, y0, 1.1), V(0, y0, 2.1)); barra(V(M.frente, y0, 1.1), V(M.frente, y0, 2.1));
